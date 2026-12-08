@@ -25,6 +25,8 @@
     <!-- Java PSI resolves the classes that read a compile-time constant, so their compiled form is
          uploaded too. The plugin therefore needs the IDE's Java support. -->
     <depends>com.intellij.java</depends>
+    <!-- The IDE Terminal hosts the "Open SSH Session" server menu entry. -->
+    <depends>org.jetbrains.plugins.terminal</depends>
 
 
     <resource-bundle>messages.MyMessageBundle</resource-bundle>

@@ -370,25 +370,6 @@ class SftpUploadService {
         }
     }
 
-    private fun createAskpass(password: ByteArray): File {
-        val passwordText = String(password, StandardCharsets.UTF_8)
-        val tmpDir = File(System.getProperty("java.io.tmpdir"))
-        val helper = File.createTempFile("sftp-uploader-askpass-", ".sh", tmpDir)
-        val script =
-            "#!/bin/sh\nprintf '%s\\n' '" + escapeSingleQuoteShell(passwordText) + "'\n"
-        Files.write(helper.toPath(), script.toByteArray(StandardCharsets.UTF_8))
-        helper.setExecutable(true, false)
-        return helper
-    }
-
-    private fun configureAskpass(builder: ProcessBuilder, helper: File) {
-        builder.environment().apply {
-            put("SSH_ASKPASS", helper.absolutePath)
-            put("SSH_ASKPASS_REQUIRE", "force")
-            put("DISPLAY", "dummy")
-        }
-    }
-
     private fun copyToLocalDestination(source: Path, destination: Path) {
         var target =
             if (Files.isDirectory(destination)) destination.resolve(File(source.toString()).name) else destination

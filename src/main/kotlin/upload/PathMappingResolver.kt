@@ -18,13 +18,13 @@ object PathMappingResolver {
         projectRoot: Path,
         file: Path,
         mappings: List<PathMapping>,
-        basePath: String,
+        localDir: String,
     ): String? {
         val match = resolveMatch(projectRoot, file, mappings) ?: return null
         val (mapping, remainder) = match
         val remote = normalizeRemote(mapping.remotePath)
         val relative = normalizeLocal(remainder)
-        val base = basePath.trim().replace('\\', '/')
+        val base = localDir.trim().replace('\\', '/')
         val body = listOf(base.trim('/'), remote.trim('/'), relative)
             .filter { it.isNotEmpty() }
             .joinToString("/")

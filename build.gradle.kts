@@ -30,6 +30,8 @@ dependencies {
 
         // Java PSI, used to find the classes that read a changed compile-time constant.
         bundledPlugin("com.intellij.java")
+        // The IDE Terminal, which hosts the "Open SSH Session" server menu entry.
+        bundledPlugin("org.jetbrains.plugins.terminal")
     }
 
 }
