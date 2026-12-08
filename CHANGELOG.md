@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 1.0.20 - 2026-12-08
+
 - Right-clicking a server in the tool window offers **Open SSH Session**: the IDE Terminal opens a tab named
   after the server and logs in with its stored password, the same askpass mechanism the rsync upload uses.
   A server without a stored password - or on Windows, where OpenSSH has no forced askpass - still opens and
