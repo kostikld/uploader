@@ -134,7 +134,7 @@ internal fun resolveCopyRequests(
     val mappings = effectiveMappings(profile)
     val requests = expanded.mapNotNull { file ->
         val target = if (profile.type == org.kavo.uploader.settings.ServerType.LOCAL)
-            PathMappingResolver.resolveLocal(projectRoot, file, mappings, profile.basePath)
+            PathMappingResolver.resolveLocal(projectRoot, file, mappings, profile.localDir)
         else
             PathMappingResolver.resolve(projectRoot, file, mappings)
         target ?: return@mapNotNull null

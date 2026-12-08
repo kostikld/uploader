@@ -261,7 +261,7 @@ private fun uploadSelected(
     val mappings = effectiveMappings(profile)
     val requests = expanded.mapNotNull { path ->
         val remote = if (profile.type == org.kavo.uploader.settings.ServerType.LOCAL)
-            PathMappingResolver.resolveLocal(data.projectRoot, path, mappings, profile.basePath)
+            PathMappingResolver.resolveLocal(data.projectRoot, path, mappings, profile.localDir)
         else
             PathMappingResolver.resolve(data.projectRoot, path, mappings)
         remote ?: return@mapNotNull null
@@ -282,7 +282,7 @@ private fun uploadSelected(
                         return
                     }
                     val archivePath =
-                        resolveArchivePath(data.projectRoot, archiveName, mappings, profile.basePath)
+                        resolveArchivePath(data.projectRoot, archiveName, mappings, profile.localDir)
                     service.zipLocal(
                         data.projectRoot,
                         archivePath,
@@ -343,10 +343,10 @@ private fun resolveArchivePath(
     projectRoot: Path,
     archiveName: String,
     mappings: List<org.kavo.uploader.settings.PathMapping>,
-    basePath: String,
+    localDir: String,
 ): Path {
     if (archiveName.startsWith("/")) return withZipSuffix(java.nio.file.Paths.get(archiveName))
-    val base = basePath.trim().replace('\\', '/').trimEnd('/')
+    val base = localDir.trim().replace('\\', '/').trimEnd('/')
     if (base.isNotEmpty()) return withZipSuffix(java.nio.file.Paths.get("$base/$archiveName"))
     val resolved = PathMappingResolver.resolve(projectRoot, java.nio.file.Paths.get(archiveName), mappings)
     if (resolved != null) return withZipSuffix(java.nio.file.Paths.get(resolved))

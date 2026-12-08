@@ -213,6 +213,17 @@ A server also lists the actions of its [facility](#share-mappings-and-actions-wi
 
 Only save and run commands you trust: actions execute on the remote server as the configured user.
 
+## Open an SSH session
+
+Right-click a remote server in the tool window and select **Open SSH Session**: a new IDE Terminal tab opens
+connected to that server over SSH. The session logs in with the server's stored password; a server without a
+stored password - or any server on Windows, where OpenSSH cannot be fed a password - opens for an interactive
+login or its SSH keys.
+
+Open the server's dialog and expand **SSH Session** to set **Open in folder**: the session then changes to
+that folder on the server right after connecting, or starts in the home folder when it is empty. The folder
+affects only the interactive session - uploading and copying never read it.
+
 ## Keyboard editing of entries
 
 ### Clone with the editor's duplicate key

@@ -71,7 +71,8 @@ class CloneFactoryTest {
             port = 4242,
             username = "deploy",
             useRsync = true,
-            basePath = "",
+            localDir = "/copy/here",
+            sshDir = "/opt/app",
             mappings = mutableListOf(PathMapping("src", "/remote/src")),
         )
 
@@ -84,6 +85,8 @@ class CloneFactoryTest {
         assertEquals(4242, clone.port)
         assertEquals("deploy", clone.username)
         assertTrue(clone.useRsync)
+        assertEquals("/copy/here", clone.localDir)
+        assertEquals("/opt/app", clone.sshDir)
         assertEquals(listOf("/remote/src"), clone.mappings.map { it.remotePath })
     }
 

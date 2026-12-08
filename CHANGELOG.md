@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+- Right-clicking a server in the tool window offers **Open SSH Session**: the IDE Terminal opens a tab named
+  after the server and logs in with its stored password, the same askpass mechanism the rsync upload uses.
+  A server without a stored password - or on Windows, where OpenSSH has no forced askpass - still opens and
+  waits for an interactive login or its SSH keys.
+- A remote server's dialog has a collapsed **SSH Session** section with **Open in folder**: set it and the
+  session changes to that folder on the server right after connecting; empty starts in the home folder.
+  It shapes only the SSH session - uploading and copying never read it.
+- The local server's **Base path** field is now **Local directory**, the clearer name for what it is: the
+  folder files are copied to. The saved setting keeps working, stored configurations are not touched.
+
 ## 1.0.19 - 2026-11-12
 
 - A fnmatch pattern ending in `**` now puts files below the remote directory using only the path the

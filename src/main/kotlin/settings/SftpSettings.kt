@@ -8,6 +8,7 @@ import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
+import com.intellij.util.xmlb.annotations.OptionTag
 import java.util.*
 
 data class PathMapping(
@@ -98,7 +99,13 @@ data class ServerProfile(
     var credentialsId: String = "",
     var useRsync: Boolean = false,
     var type: ServerType = ServerType.SFTP,
-    var basePath: String = "",
+    // The directory a copy to this local profile lands in. Persisted under its former option name
+    // `basePath`, so configurations saved before the rename keep the directory they point at.
+    @field:OptionTag("basePath")
+    var localDir: String = "",
+    // The folder an "Open SSH Session" tab changes to right after login; empty just connects. Only the
+    // SSH session command reads it - uploading and copying never touch it.
+    var sshDir: String = "",
     // Reference to a Facility: id only. Empty means the server stands on its own, as it did before
     // facilities existed.
     var facilityId: String = "",

@@ -23,6 +23,7 @@ import com.intellij.util.concurrency.AppExecutorUtil
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.UIUtil
 import org.kavo.uploader.actions.launchUploadChangedFiles
+import org.kavo.uploader.actions.openSshSession
 import org.kavo.uploader.settings.*
 import org.kavo.uploader.transfer.ProfileTransfer
 import org.kavo.uploader.ui.CollapsibleSection
@@ -383,6 +384,11 @@ private class ServerProfilesPanel(private val project: Project) : JPanel(BorderL
             if (!isLocal) {
                 add(JMenuItem(MyMessageBundle.message("server.test")).apply {
                     addActionListener { testConnection(profile) }
+                })
+            }
+            if (!isLocal) {
+                add(JMenuItem(MyMessageBundle.message("server.ssh.open")).apply {
+                    addActionListener { openSshSession(project, profile) }
                 })
             }
             if (!isLocal) {
@@ -1007,7 +1013,7 @@ private class ServerProfileDialog(private val project: Project, private val exis
         listOf(newCredentialsItem) + SftpSettings.getInstance().credentials().map { it.name }
     private val nameField = JBTextField(existing?.name.orEmpty())
     private val folderField = JBTextField(existing?.folder.orEmpty())
-    private val basePathField = JBTextField(existing?.basePath.orEmpty())
+    private val localDirField = JBTextField(existing?.localDir.orEmpty())
     private val hostField = JBTextField(existing?.host.orEmpty())
     private val portField = JSpinner(SpinnerNumberModel(existing?.port ?: 22, 1, 65535, 1))
     private val credentialsCombo = JComboBox<String>(credentialOptions.toTypedArray())
@@ -1028,6 +1034,9 @@ private class ServerProfileDialog(private val project: Project, private val exis
     private val useRsyncCheckbox = JCheckBox(MyMessageBundle.message("server.useRsync")).apply {
         isSelected = existing?.useRsync ?: SftpSettings.getInstance().newServerUseRsync
     }
+    private val sshDirField = JBTextField(existing?.sshDir.orEmpty())
+    // The SSH session choices fold away by default: an Open SSH Session tab works without them.
+    private val sshSection = CollapsibleSection(MyMessageBundle.message("server.ssh.section"))
     private val tables = MappingActionTables(project)
     private var formScroll: JBScrollPane? = null
     private val noFacilityItem = MyMessageBundle.message("facility.none")
@@ -1085,6 +1094,13 @@ private class ServerProfileDialog(private val project: Project, private val exis
             // The section sits at the very bottom of the scrolled form, so opening it scrolls it into view.
             inheritedSection.onToggle = { expanded -> if (expanded) scrollInheritedIntoView() }
             showFacilityInheritance()
+            sshDirField.toolTipText = MyMessageBundle.message("server.ssh.dir.tooltip")
+            sshSection.body.add(
+                FormBuilder.createFormBuilder()
+                    .addLabeledComponent(MyMessageBundle.message("server.ssh.dir"), sshDirField)
+                    .panel,
+                BorderLayout.NORTH,
+            )
         }
         init()
     }
@@ -1131,7 +1147,7 @@ private class ServerProfileDialog(private val project: Project, private val exis
                 .addLabeledComponent(MyMessageBundle.message("facility.label"), facilityCombo)
         }
         if (isLocal) {
-            builder.addLabeledComponent(MyMessageBundle.message("server.local.basePath"), basePathField)
+            builder.addLabeledComponent(MyMessageBundle.message("server.local.dir"), localDirField)
         }
         if (!isLocal) {
             builder
@@ -1152,6 +1168,7 @@ private class ServerProfileDialog(private val project: Project, private val exis
             builder
                 .addLabeledComponentFillVertically(MyMessageBundle.message("server.actions"), tables.actionsPanel())
                 .addComponent(inheritedSection)
+                .addComponent(sshSection)
         }
         // The form outgrows the screen once the tables fill up and the inherited section opens, so it
         // scrolls in a panel of a fixed height instead of stretching the dialog past the desktop.
@@ -1242,8 +1259,8 @@ private class ServerProfileDialog(private val project: Project, private val exis
         }
 
         if (isLocal) {
-            if (basePathField.text.trim().split('/').any { it == ".." }) {
-                return ValidationInfo(MyMessageBundle.message("validation.local.path"), basePathField)
+            if (localDirField.text.trim().split('/').any { it == ".." }) {
+                return ValidationInfo(MyMessageBundle.message("validation.local.path"), localDirField)
             }
             return null
         }
@@ -1299,7 +1316,8 @@ private class ServerProfileDialog(private val project: Project, private val exis
             credentialsId = credential?.id.orEmpty(),
             useRsync = if (isLocal) false else useRsyncCheckbox.isSelected,
             type = if (isLocal) ServerType.LOCAL else ServerType.SFTP,
-            basePath = if (isLocal) basePathField.text.trim() else "",
+            localDir = if (isLocal) localDirField.text.trim() else "",
+            sshDir = if (isLocal) "" else sshDirField.text.trim(),
             facilityId = if (isLocal) "" else selectedFacility()?.id.orEmpty(),
             mappings = tables.mappings().toMutableList(),
             actions = if (isLocal) mutableListOf() else tables.actions().toMutableList(),
